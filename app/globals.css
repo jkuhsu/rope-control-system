@@ -1,42 +1,406 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
+/* ── Reset & base ─────────────────────────────── */
+*, *::before, *::after {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+  margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+:root {
+  --bg:       #07070f;
+  --surface:  #0f0f1a;
+  --border:   rgba(255,255,255,0.09);
+  --text:     #dde2f0;
+  --muted:    #555e7a;
+  --dim:      #2a2e40;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", Roboto, sans-serif;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ── Status bar ──────────────────────────────── */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: #3ecf6e; box-shadow: 0 0 7px #3ecf6e99;
+}
+.dot.warn { background: #f0a830; box-shadow: 0 0 7px #f0a83099; }
+.dot.bad  { background: #e05353; box-shadow: 0 0 7px #e0535399; }
+.sb-spacer { flex: 1; }
+.sb-label  { opacity: 0.6; font-size: 10px; }
+.sb-logout {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); border-radius: 5px;
+  padding: 2px 9px; font-size: 10px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.sb-logout:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+.warn-banner {
+  background: rgba(240,168,48,0.12); color: #f5c96a;
+  text-align: center; padding: 6px; font-size: 12px; font-weight: 600;
+  flex-shrink: 0; border-bottom: 1px solid rgba(240,168,48,0.2);
+}
+.warn-banner.bad {
+  background: rgba(224,83,83,0.12); color: #f09090;
+  border-color: rgba(224,83,83,0.2);
+}
+
+/* ── Entry / landing page ────────────────────── */
+.entry-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px 48px;
+  gap: 32px;
+}
+
+.entry-header {
+  text-align: center;
+}
+.entry-header h1 {
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 300;
+  letter-spacing: 8px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.entry-header p {
+  font-size: 14px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Floor plan ── */
+.fp-wrap {
+  position: relative;
+  padding: 0 76px;  /* horizontal room for side buttons */
+}
+
+.fp-svg-box {
+  position: relative;
+  width: min(280px, 70vw);
+  aspect-ratio: 200/320;
+}
+
+.fp-svg-box svg { width: 100%; height: 100%; display: block; }
+
+/* Role buttons overlaid */
+.fp-role {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--text);
+  transition: opacity 0.15s;
+}
+.fp-role:hover { opacity: 0.7; }
+.fp-role:active { opacity: 0.5; }
+
+/* Rope coordinator buttons: letter circle + sub label */
+.fp-role .fp-circle {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 700;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fp-role:hover .fp-circle {
+  border-color: rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.07);
+}
+.fp-role .fp-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Commander buttons: text-style */
+.fp-role.fp-leader .fp-circle {
+  width: auto; height: auto;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Position helpers */
+.fp-left-top    { right: 100%; top: 23%; transform: translateX(-8px); }
+.fp-left-bottom { right: 100%; top: 62%; transform: translateX(-8px); }
+.fp-right-top   { left: 100%;  top: 23%; transform: translateX(8px); }
+.fp-right-bottom{ left: 100%;  top: 62%; transform: translateX(8px); }
+.fp-cmd-left    { top: 100%; left: 15%; transform: translate(-50%, 12px); }
+.fp-cmd-right   { top: 100%; right: 15%; transform: translate(50%, 12px); }
+
+/* ── PIN modal ───────────────────────────────── */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50; padding: 24px;
+}
+.modal {
+  width: min(320px, 90vw);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+.modal h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.modal .role-hint { color: var(--muted); font-size: 14px; margin-bottom: 20px; letter-spacing: 0.3px; }
+.pin-input {
+  width: 100%; font-size: 32px; letter-spacing: 14px;
+  text-align: center; padding: 14px 8px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--text); outline: none;
+  transition: border-color 0.15s;
+}
+.pin-input:focus { border-color: rgba(255,255,255,0.25); }
+.modal .err { color: #e08888; font-size: 14px; min-height: 18px; margin: 10px 2px 0; }
+.modal .actions { display: flex; gap: 8px; margin-top: 18px; }
+.btn {
+  flex: 1; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: var(--text); border-radius: 8px; padding: 13px; font-size: 16px;
+  transition: background 0.15s;
+}
+.btn:hover { background: rgba(255,255,255,0.08); }
+.btn.primary {
+  background: #fff; color: #07070f; border-color: transparent;
+  font-weight: 700;
+}
+.btn.primary:hover { background: rgba(255,255,255,0.88); }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── Leader page ─────────────────────────────── */
+.leader-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+.leader-title {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 9px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* 4 rope rows stacked vertically */
+.leader-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* One row = tie○ + track + rope# (or mirrored) */
+.rope-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 10px;
+  min-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+.rope-row:last-child { border-bottom: none; }
+
+.rr-num {
+  width: 34px;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--dim);
+  text-align: center;
+  flex-shrink: 0;
+  transition: color 0.2s;
+  line-height: 1;
+}
+.rr-num.active { color: var(--text); }
+
+/* Track */
+.rr-track-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.rr-line {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1.5px;
+  background: var(--border);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.rr-fill {
+  position: absolute;
+  top: 50%; height: 2.5px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  pointer-events: none;
+  transition: left 0.22s ease, width 0.22s ease, background 0.22s ease;
+}
+.rr-notches {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  position: relative;
+}
+
+/* Each notch: large touch area, label above dot */
+.rr-notch {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 18px 4px;   /* tall = bigger touch target */
+  position: relative;
+  min-width: 0;
+}
+.rr-label {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 600;
+  transition: color 0.18s, font-size 0.18s;
+  letter-spacing: 0.3px;
+}
+.rr-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  background: var(--bg);
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+.rr-notch:hover .rr-dot {
+  border-color: rgba(255,255,255,0.4);
+}
+.rr-notch.rr-active .rr-dot {
+  width: 20px; height: 20px;
+  border-color: transparent;
+  background: var(--nd, white);
+  box-shadow: 0 0 14px var(--nd, white);
+}
+.rr-notch.rr-active .rr-label {
+  color: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+}
+
+/* Tie circle button */
+.rr-tie {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 1.5px solid rgba(37,99,235,0.4);
+  background: rgba(37,99,235,0.07);
+  color: rgba(130,165,255,0.7);
+  font-size: 14px; font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.rr-tie:hover {
+  border-color: rgba(37,99,235,0.7);
+  background: rgba(37,99,235,0.16);
+  color: rgba(160,190,255,0.95);
+}
+.rr-tie.rr-tie-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(37,99,235,0.5);
+}
+
+/* ── Rope coordinator page ───────────────────── */
+.rope-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+.rope-panels {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.rope-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+.rope-panel + .rope-panel {
+  border-left: 2px solid rgba(0,0,0,0.3);
+}
+.panel-rope-num {
+  position: absolute;
+  top: 18px;
+  font-size: clamp(18px, 4vw, 28px);
+  font-weight: 700;
+  opacity: 0.75;
+  letter-spacing: 3px;
+}
+.panel-side-label {
+  position: absolute;
+  bottom: 18px;
+  font-size: clamp(16px, 3.5vw, 24px);
+  opacity: 0.6;
+  letter-spacing: 3px;
+  font-weight: 500;
+}
+.panel-cmd {
+  font-size: clamp(56px, 17vw, 128px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.panel-arrow {
+  font-size: clamp(48px, 14vw, 100px);
+  line-height: 0.85;
+  opacity: 0.8;
 }
